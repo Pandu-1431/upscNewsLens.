@@ -1,0 +1,290 @@
+/**
+ * Global Styles & Tailwind Configuration
+ * Tailwind directives + custom CSS for UpscLensNews
+ */
+
+/* ==================== TAILWIND DIRECTIVES ==================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==================== FONT IMPORTS ==================== */
+
+/* Inter: Clean sans-serif for UI controls and buttons */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* Georgia/Serif: For editorial content and model answers */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap');
+
+/* ==================== BASE STYLES ==================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  @apply bg-slate-50 text-slate-900;
+}
+
+/* Typography reset */
+h1, h2, h3, h4, h5, h6 {
+  @apply font-bold;
+}
+
+p {
+  @apply leading-relaxed;
+}
+
+/* Links */
+a {
+  @apply text-indigo-600 hover:text-indigo-700 transition-colors;
+}
+
+a:focus-visible {
+  @apply outline-offset-2 outline-2 outline-indigo-600;
+}
+
+/* Buttons */
+button {
+  @apply transition-all duration-200;
+}
+
+button:focus-visible {
+  @apply outline-offset-2 outline-2 outline-indigo-600;
+}
+
+/* Form inputs */
+input, textarea, select {
+  @apply transition-colors;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  @apply outline-offset-2 outline-2 outline-indigo-600;
+}
+
+/* ==================== COMPONENT STYLES ==================== */
+
+/* Serif font for article content and model answers */
+.font-serif {
+  font-family: 'Merriweather', Georgia, serif;
+}
+
+/* Sans-serif override for UI elements */
+.font-sans {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Smooth transitions */
+.transition-smooth {
+  @apply transition-all duration-300 ease-in-out;
+}
+
+/* Focus styles */
+.focus-ring {
+  @apply outline-offset-2 outline-2 outline-indigo-600;
+}
+
+.focus-ring-offset {
+  @apply focus-ring focus-ring-offset-2 focus-ring-offset-white;
+}
+
+/* ==================== ANIMATIONS ==================== */
+
+/* Fade in and slide up animation for toast notifications */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Spin animation (for loading indicator) */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Pulse animation (for subtle emphasis) */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ==================== UTILITY CLASSES ==================== */
+
+/* Prose-like text for long-form content */
+.prose-content {
+  @apply text-slate-900 font-serif leading-relaxed space-y-4;
+}
+
+.prose-content > p {
+  @apply mb-4;
+}
+
+.prose-content > ul,
+.prose-content > ol {
+  @apply ml-4 space-y-2;
+}
+
+/* Card styles */
+.card {
+  @apply bg-white border border-slate-200/60 rounded-lg shadow-sm hover:shadow-md transition-shadow;
+}
+
+.card-header {
+  @apply bg-gradient-to-r from-indigo-50 to-blue-50 px-6 py-4 border-b border-slate-200/60;
+}
+
+.card-body {
+  @apply px-6 py-4;
+}
+
+.card-footer {
+  @apply px-6 py-3 bg-slate-50/50 border-t border-slate-200/40 text-xs text-slate-600;
+}
+
+/* Badge styles */
+.badge {
+  @apply inline-block px-3 py-1 rounded-full text-xs font-semibold transition-colors;
+}
+
+.badge-primary {
+  @apply bg-indigo-600 text-white;
+}
+
+.badge-secondary {
+  @apply bg-slate-200 text-slate-800;
+}
+
+.badge-success {
+  @apply bg-emerald-100 text-emerald-800;
+}
+
+.badge-warning {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+/* Button styles */
+.btn {
+  @apply px-4 py-2 rounded-lg font-medium transition-all focus-ring;
+}
+
+.btn-primary {
+  @apply bg-indigo-600 text-white hover:bg-indigo-700;
+}
+
+.btn-secondary {
+  @apply bg-slate-200 text-slate-900 hover:bg-slate-300;
+}
+
+.btn-ghost {
+  @apply bg-transparent text-slate-700 hover:bg-slate-100;
+}
+
+.btn-sm {
+  @apply px-3 py-1 text-sm;
+}
+
+/* Input styles */
+.input {
+  @apply px-3 py-2 border border-slate-200/60 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100;
+}
+
+/* ==================== RESPONSIVE UTILITIES ==================== */
+
+/* Mobile-first breakpoint helpers */
+@media (max-width: 640px) {
+  .hidden-mobile {
+    @apply hidden;
+  }
+}
+
+@media (min-width: 641px) {
+  .hidden-desktop {
+    @apply hidden;
+  }
+}
+
+/* ==================== SCROLLBAR STYLES ==================== */
+
+/* Custom scrollbar for webkit browsers */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-slate-100;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-400 rounded hover:bg-slate-600;
+}
+
+/* ==================== ACCESSIBILITY ==================== */
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+  .border-slate-200\/60 {
+    @apply border-slate-400;
+  }
+
+  .text-slate-600 {
+    @apply text-slate-800;
+  }
+}
+
+/* Print styles */
+@media print {
+  @page {
+    margin: 1cm;
+  }
+
+  body {
+    @apply bg-white text-slate-900;
+  }
+
+  .no-print {
+    @apply hidden;
+  }
+}

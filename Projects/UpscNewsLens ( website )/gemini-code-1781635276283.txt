@@ -1,0 +1,8 @@
+User Registration Requirements:
+- Sign-up options: Google OAuth or Phone OTP.
+- Post-signup mandatory quiz:
+  Q1: Are you doing individual preparation or enrolled in coaching?
+  Q2: Which exams are you targeting? (Checkboxes: UPSC, State PSC, SSC GD, Navy, Army, Airforce, Others)
+  Q3: What is the biggest difficulty you face in current affairs, why did you choose UpscLensNews, and how do you expect it to help you?
+  Q4: How did you find out about us? (Friends, Family, Individual Search, Coaching Institute, Social Media)
+- Success State: Immediately trigger a toast message reading "Thanks for choosing UpscLensNews!"

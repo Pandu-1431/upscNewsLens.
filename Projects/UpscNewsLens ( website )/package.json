@@ -1,0 +1,56 @@
+{
+  "name": "upsc-lens-news",
+  "version": "1.0.0",
+  "description": "UpscLensNews: Premium EdTech Platform for Competitive Exam Preparation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:backend": "nodemon server.js",
+    "dev:frontend": "vite",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build:frontend": "vite build",
+    "preview:frontend": "vite preview",
+    "start:backend": "node server.js",
+    "db:init": "psql -U postgres -d upsc_lens_news -f schema.sql",
+    "db:reset": "psql -U postgres -c 'DROP DATABASE IF EXISTS upsc_lens_news;' && psql -U postgres -c 'CREATE DATABASE upsc_lens_news;' && npm run db:init",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "jest --coverage"
+  },
+  "keywords": [
+    "UPSC",
+    "SSC",
+    "Defence",
+    "EdTech",
+    "Competitive Exams",
+    "React",
+    "Express",
+    "PostgreSQL"
+  ],
+  "author": "UpscLensNews Team",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "pg": "^8.11.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "autoprefixer": "^10.4.16",
+    "concurrently": "^8.2.1",
+    "eslint": "^8.52.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "postcss": "^8.4.31",
+    "supertest": "^6.3.3",
+    "tailwindcss": "^3.3.6",
+    "vite": "^5.0.8"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

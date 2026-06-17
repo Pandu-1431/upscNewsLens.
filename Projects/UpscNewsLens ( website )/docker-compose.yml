@@ -1,0 +1,303 @@
+# ==================== UPSCLENSNEWS DOCKER COMPOSE CONFIGURATION ====================
+# Multi-container orchestration for full-stack EdTech platform
+# Manages: PostgreSQL Database, Node.js Backend, React Frontend
+# Last Updated: June 17, 2026
+
+version: '3.8'
+
+services:
+  # ==================== DATABASE SERVICE ====================
+  # PostgreSQL 15 Alpine - Lightweight, production-ready database
+
+  db:
+    image: postgres:15-alpine
+    container_name: upsclensnews-db
+    restart: unless-stopped
+
+    # Environment variables for PostgreSQL initialization
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-upsclensnews}
+      PGDATA: /var/lib/postgresql/data/pgdata
+
+    # Port mapping: host:container
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+    # Volume mounts for persistent data
+    volumes:
+      # Database data persistence across container restarts
+      - postgres_data:/var/lib/postgresql/data
+
+      # Initialize database with schema on first run
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+
+    # Health check to ensure database is ready before backend connects
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-upsclensnews}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+
+    # Network
+    networks:
+      - upsclensnews-network
+
+  # ==================== BACKEND SERVICE ====================
+  # Node.js Express API Server
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: upsclensnews-backend
+    restart: unless-stopped
+
+    # Ensure database is healthy before starting backend
+    depends_on:
+      db:
+        condition: service_healthy
+
+    # Environment variables from .env file
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-5000}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_HOST: db  # Docker service name
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-upsclensnews}
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
+      DB_POOL_IDLE_TIMEOUT: ${DB_POOL_IDLE_TIMEOUT:-30000}
+      DB_POOL_CONNECTION_TIMEOUT: ${DB_POOL_CONNECTION_TIMEOUT:-2000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-your_jwt_secret}
+      JWT_EXPIRY: ${JWT_EXPIRY:-7d}
+      ADMIN_TOKENS: ${ADMIN_TOKENS:-admin_token_1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+    # Port mapping
+    ports:
+      - "${PORT:-5000}:${PORT:-5000}"
+
+    # Volume mounts
+    volumes:
+      # Mount source code for live development (optional - remove for production)
+      - ./:/app
+      - /app/node_modules
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${PORT:-5000}/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '1'
+          memory: 512M
+
+    # Network
+    networks:
+      - upsclensnews-network
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ==================== FRONTEND SERVICE ====================
+  # React Vite Static File Server
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    container_name: upsclensnews-frontend
+    restart: unless-stopped
+
+    # Frontend depends on backend for API calls
+    depends_on:
+      - backend
+
+    # Environment variables
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      VITE_API_BASE_URL: http://backend:${PORT:-5000}
+
+    # Port mapping
+    ports:
+      - "5173:5173"
+
+    # Volume mounts (optional - for development)
+    volumes:
+      # Mount source code
+      - ./src:/app/frontend/src
+      - ./public:/app/frontend/public
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5173"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+    # Network
+    networks:
+      - upsclensnews-network
+
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ==================== VOLUMES ====================
+# Persistent data storage
+
+volumes:
+  postgres_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./postgres_data
+
+# ==================== NETWORKS ====================
+# Internal network for service communication
+
+networks:
+  upsclensnews-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ==================== SETUP INSTRUCTIONS ====================
+
+# Quick Start Guide:
+#
+# 1. Clone the repository and navigate to project root:
+#    cd /path/to/UpscNewsLens
+#
+# 2. Create environment file from template:
+#    cp .env.production .env
+#
+# 3. Update .env with your configuration:
+#    - Change DB_PASSWORD to a secure password
+#    - Generate JWT_SECRET: openssl rand -base64 32
+#    - Set ADMIN_TOKENS for admin access
+#
+# 4. Initialize database schema:
+#    - Ensure schema.sql exists in project root
+#    - Docker will auto-import it on first run
+#
+# 5. Build and start all services:
+#    docker-compose up --build
+#
+#    Or for background mode:
+#    docker-compose up -d --build
+#
+# 6. Verify services are running:
+#    docker-compose ps
+#
+# 7. Check logs:
+#    docker-compose logs -f backend
+#    docker-compose logs -f frontend
+#    docker-compose logs -f db
+#
+# 8. Access the application:
+#    - Frontend: http://localhost:5173
+#    - Backend API: http://localhost:5000
+#    - API Health: http://localhost:5000/api/health
+#
+# 9. Stop services:
+#    docker-compose down
+#
+# 10. Stop and remove volumes (WARNING: Deletes data):
+#     docker-compose down -v
+#
+# ==================== USEFUL COMMANDS ====================
+#
+# View detailed service status:
+#   docker-compose ps -a
+#
+# Execute command in backend container:
+#   docker-compose exec backend npm run lint
+#
+# View database logs:
+#   docker-compose logs db
+#
+# Rebuild specific service:
+#   docker-compose build backend
+#   docker-compose up backend
+#
+# Access PostgreSQL shell:
+#   docker-compose exec db psql -U postgres -d upsclensnews
+#
+# Scale services (example: 3 backend instances):
+#   docker-compose up -d --scale backend=3
+#
+# Stop a specific service:
+#   docker-compose stop frontend
+#
+# Restart all services:
+#   docker-compose restart
+#
+# Remove stopped containers:
+#   docker-compose rm
+#
+# ==================== PRODUCTION DEPLOYMENT NOTES ====================
+#
+# For production use:
+# 1. Replace volumes with Docker managed volumes or external storage
+# 2. Use environment-specific .env files
+# 3. Implement load balancer (nginx/HAProxy)
+# 4. Set up proper logging and monitoring
+# 5. Use managed database service (RDS, Azure Database, Google Cloud SQL)
+# 6. Implement SSL/TLS termination
+# 7. Enable health checks and auto-restart policies
+# 8. Configure backup and disaster recovery
+# 9. Set resource limits appropriately
+# 10. Implement CI/CD pipeline for automated deployments
+#
+# ==================== THANK YOU MESSAGE ====================
+#
+# Thanks for choosing UpscLensNews!
+# Your containerized application is ready for deployment.
+# For support and documentation, visit: https://github.com/UpscLensNews
+#
+# ==================== END OF DOCKER COMPOSE CONFIGURATION ====================

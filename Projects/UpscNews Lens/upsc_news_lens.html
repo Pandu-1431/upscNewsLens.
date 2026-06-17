@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpscNews Lens - Daily Current Affairs for IAS Aspirants</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 30px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            background: #ffd700;
+            color: #1a237e;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 20px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: #ffd700;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            color: #1a237e;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 50px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: #1a237e;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .feature-card p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .section {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin: 30px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #1a237e;
+            font-size: 32px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .news-item {
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .news-item:hover {
+            background: #e8eaf6;
+            border-left-color: #764ba2;
+        }
+
+        .news-item h4 {
+            color: #1a237e;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .news-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .news-item p {
+            color: #555;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .exam-angle {
+            background: #fff3e0;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #e65100;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .subject-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .subject-box:hover {
+            transform: scale(1.05);
+        }
+
+        .subject-box h4 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .subject-box p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .qa-section {
+            margin-top: 30px;
+        }
+
+        .qa-item {
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .qa-question {
+            background: #f5f5f5;
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1a237e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .qa-question:hover {
+            background: #e8eaf6;
+        }
+
+        .qa-answer {
+            padding: 15px;
+            background: white;
+            color: #555;
+            display: none;
+            border-top: 2px solid #667eea;
+            font-size: 14px;
+        }
+
+        .qa-answer.active {
+            display: block;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #1a237e;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            background: #1a237e;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .hero {
+                padding: 30px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .container {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                📰 <span>UpscNews Lens</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#daily-digest">Daily Digest</a></li>
+                    <li><a href="#deep-dive">Deep Dive</a></li>
+                    <li><a href="#qa">Q&A</a></li>
+                    <li><a href="#weekly">Weekly Summary</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Master Current Affairs for IAS with AI-Powered Curation</h1>
+            <p>Smart, relevant, exam-focused news analysis powered by Claude AI. Stay updated, stay ahead.</p>
+            <div class="cta-buttons">
+                <button class="btn btn-primary">Get Today's Digest</button>
+                <button class="btn btn-secondary">Learn More</button>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Daily Smart Digest</h3>
+                <p>AI filters 1000+ news articles to show you only what matters for UPSC—saved automatically each morning.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Deep Analysis</h3>
+                <p>Each news story broken down: background, current issue, exam relevance, and connected topics.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Exam Context</h3>
+                <p>Instantly understand how each event relates to Constitution, laws, policies, and GS syllabus.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Subject-Wise Sorting</h3>
+                <p>Current affairs organized by Polity, Economy, Science, Geography, Environment, and more.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">❓</div>
+                <h3>AI Q&A Bot</h3>
+                <p>Ask any question about news relevance; get instant explanations in exam-friendly format.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Weekly Summaries</h3>
+                <p>Curated weekly roundup with key takeaways, mnemonics, and potential essay/MCQ topics.</p>
+            </div>
+        </div>
+
+        <div id="daily-digest" class="section">
+            <div class="ai-badge">✨ AI-Curated</div>
+            <h2>Today's Top Current Affairs (June 15, 2026)</h2>
+
+            <div class="news-item">
+                <div class="news-meta">Politics & Governance | Today, 08:30 AM</div>
+                <h4>New Renewable Energy Policy 2026 Launched</h4>
+                <p>Government announced aggressive renewable energy targets, targeting 500 GW by 2030. Includes tax incentives for solar installations, modifications to grid connectivity rules, and new green hydrogen production framework.</p>
+                <div class="exam-angle">
+                    📌 UPSC Angle: Constitutional provisions on energy policy (Article 52), environmental law, sustainable development, renewable energy under concurrent list, role of NITI Aayog, intersection with climate action commitments.
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-meta">Economy | Today, 06:15 AM</div>
+                <h4>RBI Cuts Repo Rate by 50 Basis Points</h4>
+                <p>Reserve Bank of India reduced the policy repo rate to combat slowing inflation. This is expected to make loans cheaper, boost consumer spending, and stimulate investment in capital-intensive sectors.</p>
+                <div class="exam-angle">
+                    📌 UPSC Angle: Monetary policy tools, RBI's mandate, inflation targeting framework, transmission of monetary policy, impact on exchange rates, relationship between RBI and Ministry of Finance, fiscal-monetary policy coordination.
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-meta">Environment | Today, 05:45 AM</div>
+                <h4>Supreme Court Orders National Wetlands Protection Task Force</h4>
+                <p>SC issued directive to set up multi-agency task force for wetland conservation following petitions on habitat destruction. Orders include quarterly monitoring, state-level action plans, and penalties for unauthorized draining.</p>
+                <div class="exam-angle">
+                    📌 UPSC Angle: Environmental law, judiciary activism, wetlands under Indian Wildlife Act, Ramsar Convention obligations, state vs. center jurisdiction, PIL mechanism, balance between development and conservation.
+                </div>
+            </div>
+
+            <div class="news-item">
+                <div class="news-meta">Science & Tech | Yesterday, 10:20 AM</div>
+                <h4>India's Space Program Achieves Reusable Rocket Milestone</h4>
+                <p>ISRO successfully tested reusable rocket booster technology, bringing down satellite launch costs by 30%. Achievement positions India among select nations with reusable launch capabilities.</p>
+                <div class="exam-angle">
+                    📌 UPSC Angle: India's space policy, ISRO's autonomy, space technology for development, UN space treaties, regional security implications, technological self-reliance (Atmanirbhar Bharat), public-private partnerships in space.
+                </div>
+            </div>
+        </div>
+
+        <div id="deep-dive" class="section">
+            <div class="ai-badge">🔬 Detailed Analysis</div>
+            <h2>Deep Dive: Renewable Energy Policy 2026</h2>
+
+            <h3 style="color: #667eea; margin: 25px 0 15px 0;">Background</h3>
+            <p>India committed to 50% renewable energy in total installed capacity by 2030 under Paris Agreement. Current policy framework dates to 2015 and doesn't account for technological advances (solar + battery storage costs down 80%) and grid modernization needs.</p>
+
+            <h3 style="color: #667eea; margin: 25px 0 15px 0;">What Changed?</h3>
+            <ul style="margin-left: 20px; color: #555;">
+                <li><strong>Tax Benefits:</strong> 15% capital subsidy for residential rooftop solar (increased from 10%)</li>
+                <li><strong>Grid Modernization:</strong> Smart meters mandatory in all states by 2028</li>
+                <li><strong>Green Hydrogen:</strong> New mission to make India hydrogen exporter; Production-Linked Incentive (PLI) scheme with ₹10,000 crore outlay</li>
+                <li><strong>Land Allocation:</strong> Government to provide 50,000 hectares of wasteland for solar parks</li>
+            </ul>
+
+            <h3 style="color: #667eea; margin: 25px 0 15px 0;">Constitutional & Legal Framework</h3>
+            <p><strong>Relevant Articles:</strong> Article 48-A (Environmental protection), Article 51-A(g) (Environment duty), 7th Schedule Concurrent List (Item 20 - Electricity).</p>
+            <p><strong>Acts Applicable:</strong> Electricity Act 2003, Environmental Protection Act 1986, Energy Conservation Act 2001, National Green Tribunal Act 2010.</p>
+
+            <h3 style="color: #667eea; margin: 25px 0 15px 0;">Exam Potential</h3>
+            <p><strong>Essay Topics:</strong> "Green Energy Transition in India: Challenges & Opportunities", "Balancing Economic Growth with Environmental Sustainability"</p>
+            <p><strong>Mains GS Paper:</strong> GS-2 (Energy policy, federalism), GS-3 (Economic development, environment)</p>
+        </div>
+
+        <div id="weekly" class="section">
+            <div class="ai-badge">📅 Weekly Organization</div>
+            <h2>Current Affairs by Subject (This Week)</h2>
+
+            <div class="subjects-grid">
+                <div class="subject-box">
+                    <h4>🏛️ Polity</h4>
+                    <p>12 Stories | 3 major updates on federalism & judicial orders</p>
+                </div>
+                <div class="subject-box">
+                    <h4>💰 Economy</h4>
+                    <p>18 Stories | RBI decisions, trade policy, inflation data</p>
+                </div>
+                <div class="subject-box">
+                    <h4>🌍 Geography</h4>
+                    <p>8 Stories | Climate disasters, infrastructure projects</p>
+                </div>
+                <div class="subject-box">
+                    <h4>🌿 Environment</h4>
+                    <p>14 Stories | Wildlife conservation, pollution control</p>
+                </div>
+                <div class="subject-box">
+                    <h4>🔬 Science & Tech</h4>
+                    <p>10 Stories | Medical breakthroughs, IT policy, space</p>
+                </div>
+                <div class="subject-box">
+                    <h4>🌐 International</h4>
+                    <p>7 Stories | India's foreign relations, global events</p>
+                </div>
+            </div>
+
+            <h3 style="color: #667eea; margin: 30px 0 15px 0;">📊 Key Stats This Week</h3>
+            <p>✅ <strong>69 News Stories Analyzed</strong> | ⭐ <strong>22 Marked "High Relevance"</strong> for UPSC | 🎯 <strong>5 Potential Essay Topics</strong> | 📚 <strong>18 Topic Connections</strong> to static GS</p>
+        </div>
+
+        <div id="qa" class="section">
+            <div class="ai-badge">💬 Ask Claude AI</div>
+            <h2>Frequently Asked by Aspirants</h2>
+
+            <div class="qa-section">
+                <div class="qa-item">
+                    <div class="qa-question">
+                        <span>Why is the RBI rate cut important for IAS exam?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        Monetary policy is a core GS-3 topic. Understanding the RBI rate cut requires knowledge of: (1) How monetary policy transmission works through the economy, (2) RBI's dual mandate (price stability + growth), (3) Impact on currency, inflation, and employment, (4) India's inflation targeting framework (2-6% band). In mains exams, you might face questions like "How does RBI manage inflation without killing growth?" This real-world example shows the practical application. Also relevant for case studies in optional subjects like economics.
+                    </div>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-question">
+                        <span>How do I connect renewable energy policy to the Constitution?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        Strong GS-2 connection: (1) Fundamental Duty - Article 51-A(g) mandates environmental protection, (2) Directive Principles - Articles 48-A (state shall protect environment) and 51-A create constitutional obligation, (3) Federalism - Energy is in Concurrent List (7th Schedule Item 20), so both center and states have roles, (4) Right to Life - Article 21 now includes right to clean environment (Subramanian Swamy case). For essays, you can argue: "Renewable energy policy isn't just economics—it's a constitutional mandate rooted in environmental protection duties."
+                    </div>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-question">
+                        <span>Can renewable energy policy link to international relations?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        Absolutely! Multiple angles: (1) Paris Agreement commitments - India pledged NDCs (Nationally Determined Contributions); policy shows follow-through, (2) Clean Development Mechanism - Under UN framework, India can earn carbon credits, (3) Green technology transfer - India negotiating tech support from developed nations, (4) Competition with China - China dominates solar manufacturing; India's push to build domestic capacity is strategic. For GS-2 or Essay exams, you could write: "How India balances climate action with energy sovereignty" using this policy as a case study.
+                    </div>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-question">
+                        <span>What are potential UPSC exam questions from this week's news?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Prelims MCQ (likely):</strong> "Under which article of the Indian Constitution is environmental protection a fundamental duty?" <br>
+                        <strong>Mains Essay (GS-1):</strong> "Sustainable development cannot come at the cost of environmental degradation. Critically examine with reference to India's renewable energy policies." <br>
+                        <strong>Mains Short Answer (GS-2):</strong> "Discuss the role of federalism in implementing renewable energy policies in India. What are the center-state coordination challenges?" <br>
+                        <strong>Mains Case Study (GS-3):</strong> "A state government wants to set up solar parks on agricultural land. What legal and ethical issues arise? How should this be resolved?"
+                    </div>
+                </div>
+
+                <div class="qa-item">
+                    <div class="qa-question">
+                        <span>How much time should I spend on current affairs daily?</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="qa-answer">
+                        <strong>Optimized Routine (using UpscNews Lens):</strong> <br>
+                        • <strong>Morning (15 min):</strong> Read AI-curated daily digest + exam angles <br>
+                        • <strong>Evening (20 min):</strong> Pick 2-3 stories for deep reading + note connections to GS topics <br>
+                        • <strong>Weekly (60 min):</strong> Revise all 7 days' stories, identify essay/MCQ patterns <br>
+                        <strong>Total: ~3 hours/week (vs. 10+ hours if reading news randomly)</strong> <br>
+                        The AI curation saves you ~7 hours of sorting irrelevant news.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center;">
+            <h2 style="color: white; border-bottom-color: white;">Why UpscNews Lens + Claude AI?</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 30px;">
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">📱 Smart Filtering</h4>
+                    <p>AI processes 1000+ daily news articles → you see only 10-15 that matter for UPSC</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">⏱️ Time Saved</h4>
+                    <p>3 hours/week instead of 10+ hours spent on random news hunting</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">🎯 Exam Ready</h4>
+                    <p>Each story auto-tagged with GS relevance, constitutional links, essay potential</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">🔗 Context Building</h4>
+                    <p>AI shows connections between current news and static GS topics</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">📈 Progressive Learning</h4>
+                    <p>Spaced repetition through weekly summaries & revision aids</p>
+                </div>
+                <div>
+                    <h4 style="font-size: 24px; margin-bottom: 10px;">❓ Instant Clarity</h4>
+                    <p>Ask Q&A bot any question; get exam-relevant explanations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 UpscNews Lens | Powered by Claude AI | For IAS Aspirants</p>
+        <p style="margin-top: 15px; font-size: 14px;">Daily Current Affairs Analysis | Smart Curation | Exam-Focused | Updated every morning</p>
+    </footer>
+
+    <script>
+        // QA Toggle
+        document.querySelectorAll('.qa-question').forEach(question => {
+            question.addEventListener('click', function() {
+                const answer = this.nextElementSibling;
+                const allAnswers = document.querySelectorAll('.qa-answer');
+
+                // Close all other answers
+                allAnswers.forEach(a => a.classList.remove('active'));
+
+                // Toggle current answer
+                answer.classList.toggle('active');
+            });
+        });
+
+        // CTA Button
+        document.querySelector('.btn-primary').addEventListener('click', function() {
+            alert('✅ Daily digest will be sent to your email every morning at 7 AM!\n\nFeature coming soon: Email integration for personalized current affairs summaries.');
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UpscNews Lens - Upload & Extract Content</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #1a237e;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        /* UPLOAD SECTION */
+        .upload-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .upload-section h2 {
+            color: #1a237e;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-types {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .type-badge.pdf {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .type-badge.word {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .type-badge.text {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+
+        .type-badge.image {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        /* DRAG & DROP AREA */
+        .drop-zone {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .drop-zone:hover {
+            border-color: #764ba2;
+            background: #e8eaf6;
+        }
+
+        .drop-zone.dragover {
+            border-color: #764ba2;
+            background: #e8eaf6;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .drop-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .drop-text {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .drop-subtext {
+            color: #999;
+            font-size: 13px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* FILE LIST */
+        .uploaded-files {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .uploaded-files h3 {
+            color: #1a237e;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .file-info {
+            flex-grow: 1;
+        }
+
+        .file-name {
+            color: #1a237e;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .file-meta {
+            color: #999;
+            font-size: 11px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #e8eaf6;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            animation: loading 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* EXTRACT SECTION */
+        .extract-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .extract-section h2 {
+            color: #1a237e;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .extract-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .extract-btn {
+            padding: 10px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .extract-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .extract-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .extract-options select {
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            background: white;
+            color: #333;
+        }
+
+        /* EXTRACTED CONTENT PREVIEW */
+        .content-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .content-empty {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        /* ACTION BUTTONS */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* RESULTS SECTION */
+        .results-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-top: 25px;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-section h2 {
+            color: #1a237e;
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-title {
+            color: #1a237e;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .result-content {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .result-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #e8eaf6;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            color: #1a237e;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #1a237e;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .drop-zone {
+                padding: 30px 15px;
+            }
+
+            .drop-icon {
+                font-size: 36px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📤 Upload & Extract Content</h1>
+            <p>Upload documents (PDF, Word, Images, Text) and extract content for analysis</p>
+        </header>
+
+        <div class="content-wrapper">
+            <!-- UPLOAD SECTION -->
+            <div class="upload-section">
+                <h2>📁 Upload Documents</h2>
+
+                <div class="upload-types">
+                    <span class="type-badge pdf">📄 PDF</span>
+                    <span class="type-badge word">📘 Word</span>
+                    <span class="type-badge text">📝 Text</span>
+                    <span class="type-badge image">🖼️ Image</span>
+                </div>
+
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-icon">📥</div>
+                    <div class="drop-text">Drag & drop your files here</div>
+                    <div class="drop-subtext">or click to browse</div>
+                </div>
+
+                <input type="file" id="fileInput" multiple accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg">
+
+                <div class="uploaded-files" id="uploadedFiles" style="display: none;">
+                    <h3>📋 Uploaded Files (0)</h3>
+                    <div id="fileList"></div>
+                </div>
+            </div>
+
+            <!-- EXTRACT SECTION -->
+            <div class="extract-section">
+                <h2>🔍 Extract Content</h2>
+
+                <div class="extract-options">
+                    <button class="extract-btn active" onclick="selectExtractType('all')">📄 Full Text</button>
+                    <button class="extract-btn" onclick="selectExtractType('key')">⭐ Key Points</button>
+                    <button class="extract-btn" onclick="selectExtractType('summary')">📌 Summary</button>
+                    <button class="extract-btn" onclick="selectExtractType('exam')">🎯 Exam Angle</button>
+                </div>
+
+                <label style="display: block; margin-bottom: 15px; font-size: 13px; color: #666;">
+                    <strong>Select Source:</strong>
+                    <select id="sourceSelect" style="margin-top: 8px; width: 100%;">
+                        <option value="">Choose a file...</option>
+                    </select>
+                </label>
+
+                <div class="content-preview" id="contentPreview">
+                    <div class="content-empty">No file selected. Upload a file to extract content.</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="extractBtn" onclick="extractContent()" disabled>
+                        🔄 Extract
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadExtracted()" disabled>
+                        ⬇️ Download
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <div class="results-section" id="resultsSection">
+            <h2>✅ Extraction Results</h2>
+
+            <div class="stats-grid">
+                <div class="stat">
+                    <span class="stat-value" id="statWords">0</span>
+                    <span class="stat-label">Words</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="statChars">0</span>
+                    <span class="stat-label">Characters</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="statLines">0</span>
+                    <span class="stat-label">Lines</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="statTime">0s</span>
+                    <span class="stat-label">Processing Time</span>
+                </div>
+            </div>
+
+            <div id="resultsContainer"></div>
+        </div>
+
+        <!-- GUIDE SECTION -->
+        <div style="background: white; padding: 30px; border-radius: 12px; margin-top: 25px; box-shadow: 0 8px 25px rgba(0,0,0,0.1);">
+            <h2 style="color: #1a237e; margin-bottom: 20px;">📚 Supported Formats & Extraction Guide</h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c62828;">
+                    <strong style="color: #c62828;">📄 PDF Files</strong>
+                    <p style="font-size: 13px; color: #666; margin-top: 8px;">
+                        Extract text from scanned/digital PDFs. Uses OCR for scanned documents. Great for news articles, journals, papers.
+                    </p>
+                    <p style="font-size: 12px; color: #999; margin-top: 8px;">Max size: 50MB</p>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #1565c0;">
+                    <strong style="color: #1565c0;">📘 Word Documents</strong>
+                    <p style="font-size: 13px; color: #666; margin-top: 8px;">
+                        Extract text from .doc and .docx files. Preserves formatting and structure.
+                    </p>
+                    <p style="font-size: 12px; color: #999; margin-top: 8px;">Formats: .doc, .docx</p>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #6a1b9a;">
+                    <strong style="color: #6a1b9a;">📝 Text Files</strong>
+                    <p style="font-size: 13px; color: #666; margin-top: 8px;">
+                        Plain text files (.txt). Fastest extraction. Good for notes, research.
+                    </p>
+                    <p style="font-size: 12px; color: #999; margin-top: 8px;">Format: .txt</p>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #c2185b;">
+                    <strong style="color: #c2185b;">🖼️ Images</strong>
+                    <p style="font-size: 13px; color: #666; margin-top: 8px;">
+                        Extract text from images using OCR. Perfect for news screenshots, handwritten notes.
+                    </p>
+                    <p style="font-size: 12px; color: #999; margin-top: 8px;">Formats: .png, .jpg, .jpeg</p>
+                </div>
+            </div>
+
+            <h3 style="color: #1a237e; margin-top: 25px; margin-bottom: 15px;">🎯 Extraction Types</h3>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
+                <div style="background: #e8eaf6; padding: 12px; border-radius: 6px;">
+                    <strong style="color: #667eea;">📄 Full Text</strong>
+                    <p style="font-size: 12px; color: #666; margin-top: 6px;">Complete content of the document</p>
+                </div>
+                <div style="background: #e8eaf6; padding: 12px; border-radius: 6px;">
+                    <strong style="color: #667eea;">⭐ Key Points</strong>
+                    <p style="font-size: 12px; color: #666; margin-top: 6px;">AI-extracted important points</p>
+                </div>
+                <div style="background: #e8eaf6; padding: 12px; border-radius: 6px;">
+                    <strong style="color: #667eea;">📌 Summary</strong>
+                    <p style="font-size: 12px; color: #666; margin-top: 6px;">Condensed version with main ideas</p>
+                </div>
+                <div style="background: #e8eaf6; padding: 12px; border-radius: 6px;">
+                    <strong style="color: #667eea;">🎯 Exam Angle</strong>
+                    <p style="font-size: 12px; color: #666; margin-top: 6px;">UPSC relevance & connections</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="modal-title">
+                Processing... <span class="loading"></span>
+            </div>
+            <p id="loadingText" style="color: #666; font-size: 13px;">Extracting content from your file...</p>
+            <div class="progress-bar" style="margin-top: 15px;">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFiles = [];
+        let extractedContent = {};
+        let currentExtractType = 'all';
+
+        // Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        function handleFiles(files) {
+            for (let file of files) {
+                uploadedFiles.push({
+                    name: file.name,
+                    size: (file.size / 1024 / 1024).toFixed(2),
+                    type: file.type,
+                    file: file,
+                    id: Date.now() + Math.random()
+                });
+            }
+
+            displayUploadedFiles();
+            updateSourceSelect();
+        }
+
+        function displayUploadedFiles() {
+            const fileListDiv = document.getElementById('fileList');
+            const uploadedFilesDiv = document.getElementById('uploadedFiles');
+
+            if (uploadedFiles.length === 0) {
+                uploadedFilesDiv.style.display = 'none';
+                return;
+            }
+
+            uploadedFilesDiv.style.display = 'block';
+            uploadedFilesDiv.querySelector('h3').textContent = `📋 Uploaded Files (${uploadedFiles.length})`;
+
+            fileListDiv.innerHTML = uploadedFiles.map((f, i) => `
+                <div class="file-item">
+                    <div class="file-info">
+                        <div class="file-name">📄 ${f.name}</div>
+                        <div class="file-meta">
+                            <span>${f.size} MB</span>
+                            <span>${f.type || 'file'}</span>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="icon-btn" onclick="previewFile(${f.id})" title="Preview">👁️</button>
+                        <button class="icon-btn" onclick="removeFile(${f.id})" title="Delete">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateSourceSelect() {
+            const select = document.getElementById('sourceSelect');
+            select.innerHTML = '<option value="">Choose a file...</option>' +
+                uploadedFiles.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+            select.addEventListener('change', (e) => {
+                if (e.target.value) {
+                    document.getElementById('extractBtn').disabled = false;
+                    previewSelectedFile(e.target.value);
+                }
+            });
+        }
+
+        function removeFile(id) {
+            uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+            displayUploadedFiles();
+            updateSourceSelect();
+        }
+
+        function previewFile(id) {
+            alert(`Preview feature: File "${uploadedFiles.find(f => f.id === id).name}" would be previewed here.`);
+        }
+
+        function previewSelectedFile(id) {
+            const file = uploadedFiles.find(f => f.id === id);
+            if (!file) return;
+
+            document.getElementById('contentPreview').innerHTML = `
+                <div style="color: #667eea; font-weight: 600;">📄 ${file.name}</div>
+                <div style="color: #999; margin-top: 8px; font-size: 11px;">
+                    Size: ${file.size} MB | Type: ${file.type}
+                </div>
+                <div style="margin-top: 12px; color: #666;">
+                    Click "Extract" to process this file...
+                </div>
+            `;
+        }
+
+        function selectExtractType(type) {
+            currentExtractType = type;
+            document.querySelectorAll('.extract-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function extractContent() {
+            const selectedId = document.getElementById('sourceSelect').value;
+            if (!selectedId) {
+                alert('Please select a file');
+                return;
+            }
+
+            const file = uploadedFiles.find(f => f.id == selectedId);
+            showLoadingModal('Extracting content from: ' + file.name);
+
+            // Simulate extraction (in real implementation, this calls backend)
+            setTimeout(() => {
+                const mockContent = generateMockContent(file.name);
+                extractedContent[selectedId] = mockContent;
+                displayResults(mockContent);
+                hideLoadingModal();
+            }, 2000);
+        }
+
+        function generateMockContent(fileName) {
+            const contents = {
+                fullText: `Lorem ipsum dolor sit amet, consectetur adipiscing elit...
+
+The government announced a new renewable energy policy targeting 500 GW by 2030...
+Key provisions include tax incentives for solar installations...`,
+                keyPoints: [
+                    "Renewable energy targets increased to 500 GW by 2030",
+                    "Tax incentives of 15% for residential solar installations",
+                    "Green hydrogen production framework established",
+                    "Smart grid modernization mandatory by 2028"
+                ],
+                summary: `The new policy represents India's commitment to clean energy transition with specific targets and financial incentives.`,
+                examAngle: `UPSC Relevance: Articles 48-A (Environmental Protection), 51-A(g), Energy in Concurrent List (7th Schedule Item 20). Related: Climate change, SDGs, sustainable development, federalism in energy policy.`
+            };
+
+            return {
+                fileName: fileName,
+                extractType: currentExtractType,
+                timestamp: new Date().toLocaleTimeString(),
+                content: contents[currentExtractType === 'key' ? 'keyPoints' : currentExtractType]
+            };
+        }
+
+        function displayResults(content) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            let html = '';
+            if (Array.isArray(content.content)) {
+                html = content.content.map((point, i) => `
+                    <div class="result-card">
+                        <div class="result-title">📌 Point ${i + 1}</div>
+                        <div class="result-content">${point}</div>
+                        <div class="result-tags">
+                            <span class="tag">Important</span>
+                            <span class="tag">Extracted</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                html = `
+                    <div class="result-card">
+                        <div class="result-title">📄 ${content.extractType.toUpperCase()}</div>
+                        <div class="result-content">${content.content}</div>
+                    </div>
+                `;
+            }
+
+            resultsContainer.innerHTML = html;
+            resultsSection.classList.add('active');
+
+            // Update stats
+            const wordCount = content.content.toString().split(/\s+/).length;
+            document.getElementById('statWords').textContent = wordCount;
+            document.getElementById('statChars').textContent = content.content.toString().length;
+            document.getElementById('statLines').textContent = content.content.toString().split('\n').length;
+            document.getElementById('statTime').textContent = '2s';
+        }
+
+        function downloadExtracted() {
+            const selectedId = document.getElementById('sourceSelect').value;
+            if (!selectedId || !extractedContent[selectedId]) {
+                alert('Extract content first');
+                return;
+            }
+
+            const content = extractedContent[selectedId];
+            const text = Array.isArray(content.content)
+                ? content.content.join('\n')
+                : content.content;
+
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `extracted_${Date.now()}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function showLoadingModal(text) {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingModal').classList.add('active');
+        }
+
+        function hideLoadingModal() {
+            document.getElementById('loadingModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
